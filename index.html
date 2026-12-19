@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Raj Gamer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0d0f1a;--card:#171a2b;--tx:#eef0ff;--mu:#9aa0c3;--ac:#7c5cff;--ac2:#00e0b0;--bd:#2a2f4d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f4fb;--card:#fff;--tx:#14162b;--mu:#5b6086;--bd:#d9dcf0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--bd)}
+.logo{font-weight:800;font-size:22px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.right{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mu)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--ac);color:#fff;font-weight:600}
+button.alt{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.hero{text-align:center;padding:36px 18px 10px}.hero h1{margin:0 0 8px;font-size:clamp(28px,6vw,44px)}.hero p{margin:0;color:var(--mu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:900px;margin:24px auto;padding:0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;text-align:center}
+.card .ic{font-size:48px}.card h3{margin:8px 0 4px}.card p{color:var(--mu);font-size:14px;margin:0 0 14px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov.on{display:flex}.box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px;width:100%;max-width:380px;text-align:center}
+input{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.b3 button{height:80px;font-size:32px;background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.big{font-size:56px;font-weight:800;margin:10px 0}.msg{min-height:24px;color:var(--ac2);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="logo">🎮 Raj Gamer</div><div class="right"><span id="st"></span><button class="alt" id="hb" onclick="authBtn()">Sign In</button></div></header>
+<div class="hero"><h1>Khelo. Jeeto. Raj Gamer!</h1><p>Koi bhi game chuno aur Play Now dabao. 3 baar khelne ke baad Sign In zaroori hai.</p></div>
+<div class="grid">
+<div class="card"><div class="ic">❌⭕</div><h3>Tic Tac Toe</h3><p>Computer ko haraao</p><button onclick="play('ttt')">Play Now</button></div>
+<div class="card"><div class="ic">⚡</div><h3>Tap Speed</h3><p>10 second me kitne tap?</p><button onclick="play('tap')">Play Now</button></div>
+<div class="card"><div class="ic">🔢</div><h3>Guess the Number</h3><p>1 se 100 ke beech number pakdo</p><button onclick="play('gs')">Play Now</button></div>
+</div>
+<div class="ov" id="gov"><div class="box"><div id="gc"></div><button class="alt" onclick="closeG()" style="margin-top:10px">Band karo</button></div></div>
+<div class="ov" id="aov"><div class="box"><h2 style="margin-top:0">Sign In karo</h2><p style="color:var(--mu);font-size:14px" id="ap">Aap 3 baar khel chuke ho. Aage khelne ke liye sign in karo.</p>
+<input id="un" placeholder="Apna naam"><input id="pw" type="password" placeholder="Password"><div class="msg" id="am" style="color:#ff6b6b"></div>
+<button onclick="signIn()" style="width:100%">Sign In</button><button class="alt" onclick="document.getElementById('aov').classList.remove('on')" style="width:100%;margin-top:8px">Baad me</button></div></div>
+<script>
+var mem={};
+function ld(k){try{var v=localStorage.getItem(k);return v===null?mem[k]:v}catch(e){return mem[k]}}
+function sv(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch(e){}}
+function rm(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
+var plays=parseInt(ld('rg_plays')||'0',10),user=ld('rg_user')||'';
+var $=function(i){return document.getElementById(i)};
+function ui(){$('st').textContent=user?('👤 '+user):('Plays: '+Math.min(plays,3)+'/3');$('hb').textContent=user?'Sign Out':'Sign In'}
+function authBtn(){if(user){user='';rm('rg_user');ui()}else showAuth()}
+function showAuth(){$('aov').classList.add('on')}
+function signIn(){var n=$('un').value.trim(),p=$('pw').value;if(!n||p.length<4){$('am').textContent='Naam aur kam se kam 4 akshar ka password daalo';return}
+user=n;sv('rg_user',n);$('am').textContent='';$('aov').classList.remove('on');ui()}
+function play(g){if(!user&&plays>=3){$('ap').textContent='Aap 3 baar khel chuke ho. Aage khelne ke liye sign in karo.';showAuth();return}
+plays++;sv('rg_plays',String(plays));ui();$('gov').classList.add('on');({ttt:ttt,tap:tap,gs:gs})[g]()}
+function closeG(){$('gov').classList.remove('on');$('gc').innerHTML='';clearInterval(tm)}
+var tm;
+function ttt(){var b=Array(9).fill(''),over=false,W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+$('gc').innerHTML='<h3>Tic Tac Toe</h3><div class="msg" id="m">Aapki baari (❌)</div><div class="b3" id="bd"></div>';
+function win(p){return W.some(function(w){return w.every(function(i){return b[i]==p})})}
+function draw(){$('bd').innerHTML='';b.forEach(function(v,i){var c=document.createElement('button');c.textContent=v;c.onclick=function(){mv(i)};$('bd').appendChild(c)})}
+function mv(i){if(over||b[i])return;b[i]='❌';if(win('❌')){over=true;draw();$('m').textContent='🎉 Aap jeet gaye!';return}
+var e=b.map(function(v,j){return v?-1:j}).filter(function(j){return j>=0});if(!e.length){over=true;draw();$('m').textContent='Draw!';return}
+var pick=null;['⭕','❌'].forEach(function(p){if(pick!==null)return;e.forEach(function(j){if(pick!==null)return;b[j]=p;if(win(p))pick=j;b[j]=''})});
+if(pick===null)pick=e[Math.floor(Math.random()*e.length)];b[pick]='⭕';if(win('⭕')){over=true;$('m').textContent='Computer jeet gaya 😅'}draw()}
+draw()}
+function tap(){var n=0,t=10,on=false;$('gc').innerHTML='<h3>Tap Speed</h3><div class="big" id="n">0</div><div class="msg" id="m">Tap karke shuru karo! (10 sec)</div><button id="tb" style="width:100%;height:90px;font-size:24px">TAP!</button>';
+$('tb').onclick=function(){if(t<=0)return;n++;$('n').textContent=n;if(!on){on=true;tm=setInterval(function(){t--;$('m').textContent='Bacha hua: '+t+' sec';if(t<=0){clearInterval(tm);$('m').textContent='Khatam! Score: '+n+' 🔥'}},1000)}}}
+function gs(){var x=1+Math.floor(Math.random()*100),c=0;$('gc').innerHTML='<h3>Guess the Number</h3><p style="color:var(--mu)">1 se 100 ke beech sochiye</p><input id="g" type="number" min="1" max="100" placeholder="Number daalo"><div class="msg" id="m"></div><button id="gb" style="width:100%">Guess</button>';
+$('gb').onclick=function(){var v=parseInt($('g').value,10);if(!v)return;c++;$('m').textContent=v==x?'🎉 Sahi! '+c+' koshish me':(v<x?'Aur bada number 🔼':'Thoda chhota number 🔽')}}
+ui();
+</script>
+</body>
+</html>
